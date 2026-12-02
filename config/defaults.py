@@ -124,12 +124,12 @@ DEFAULT_UPLOAD = {
     "diagnose_timeout_seconds": 300,
     "retry_count": 2,
     "retry_backoff_seconds": [10, 30],
-    "last_group": "X5181 - INSIGHTACORN",
+    "last_group": "112",
     "groups": [
         {
-            "name": "X5181 - INSIGHTACORN",
+            "name": "112",
             "project": "X5181",
-            "site": "INSIGHTACORN",
+            "site": "AH-IPLH",
             "last_upload_path": "",
         }
     ],

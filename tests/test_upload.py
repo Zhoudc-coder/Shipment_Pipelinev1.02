@@ -47,8 +47,8 @@ class TestSerinParse(unittest.TestCase):
 
     def test_build_send_args(self):
         self.assertEqual(
-            build_send_args("X5181", "INSIGHTACORN", "/tmp/up"),
-            ["send", "-p", "X5181", "-s", "INSIGHTACORN", "-d", "/tmp/up"],
+            build_send_args("X5181", "AH-IPLH", "/tmp/up"),
+            ["send", "-p", "X5181", "-s", "AH-IPLH", "-d", "/tmp/up"],
         )
 
 

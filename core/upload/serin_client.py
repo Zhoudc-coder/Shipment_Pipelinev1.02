@@ -136,3 +136,15 @@ def run_serin(executable: str, args: list[str], timeout_seconds: int = 1800) -> 
             stderr="TIMEOUT",
             timed_out=True,
         )
+    except OSError as e:
+        if getattr(e, "winerror", None) == 5:
+            raise RuntimeError(
+                f"无法执行 serin.exe（Access is denied / WinError 5）：{exe}\n\n"
+                f"常见原因与处理：\n"
+                f"1) serin.exe 是从网上下载的，被 Windows 标记为『已阻止』：\n"
+                f"   右键 serin.exe → 属性 → 勾选「解除锁定」→ 确定；\n"
+                f"2) 被杀毒软件 / Windows Defender 拦截：加入信任白名单；\n"
+                f"3) serin.exe 需要管理员权限：右键本程序 → 以管理员身份运行；\n"
+                f"4) 确认路径指向真实 exe 文件（不是快捷方式），且文件完整。"
+            ) from e
+        raise
