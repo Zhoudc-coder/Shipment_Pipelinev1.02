@@ -68,8 +68,7 @@ def main() -> int:
         handle(chunk)
 
     f.flush()
-    with open(tmp, "rb") as fh:
-        fsync_file(fh)
+    fsync_file(f)
     f.close()
     atomic_replace(tmp, output_path)
 

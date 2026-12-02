@@ -15,6 +15,23 @@ def fsync_file(f: BinaryIO | TextIO) -> None:
     os.fsync(f.fileno())
 
 
+def fsync_path(path: Path | str) -> None:
+    """对文件路径做 fsync（跨平台）。Windows 上只读 fd 的 fsync 可能报 EBADF，故优先用 O_RDWR。"""
+    try:
+        fd = os.open(str(path), os.O_RDWR)
+    except OSError:
+        try:
+            fd = os.open(str(path), os.O_RDONLY)
+        except OSError:
+            return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+
+
 def fsync_dir(path: Path) -> None:
     """目录 fsync，保证 rename 落盘。Windows 不支持目录 fsync，忽略。"""
     try:

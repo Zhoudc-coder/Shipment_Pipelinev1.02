@@ -4,7 +4,7 @@ from __future__ import annotations
 import zipfile
 from pathlib import Path
 
-from core.atomic_io import atomic_replace, fsync_file
+from core.atomic_io import atomic_replace, fsync_path
 from core.hashing import sha256_file
 
 DATA_MEMBER = "DATA.csv"
@@ -22,8 +22,7 @@ def zip_csv(csv_path: str | Path, zip_path: str | Path,
 
     with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, allowZip64=True) as z:
         z.write(csv, arcname=member_name)
-    with open(tmp, "rb") as f:
-        fsync_file(f)
+    fsync_path(tmp)
     return atomic_replace(tmp, final, overwrite=overwrite)
 
 

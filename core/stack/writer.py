@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from core.atomic_io import atomic_replace, fsync_file
+from core.atomic_io import atomic_replace, fsync_path
 from core.stack.engine import calculate_item_value
 from core.stack.validator import get_enabled_items
 
@@ -136,8 +136,7 @@ def save_output(df_out: pd.DataFrame, output_path: str | Path, config: dict,
         float_format=f"%.{config['decimal_places']}f",
         lineterminator="\n",
     )
-    with open(tmp, "rb") as f:
-        fsync_file(f)
+    fsync_path(tmp)
     return atomic_replace(tmp, final, overwrite=overwrite)
 
 

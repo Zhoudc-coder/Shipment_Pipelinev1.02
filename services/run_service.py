@@ -399,8 +399,7 @@ class RunService:
             for chunk in reader:
                 handle_chunk(chunk)
             csv_f.flush()
-            with open(tmp, "rb") as f:
-                fsync_file(f)
+            fsync_file(csv_f)
             csv_f.close()
             atomic_replace(tmp, out_path)
 
@@ -409,10 +408,15 @@ class RunService:
                 assert_stack_unique_ids(unique_ids),
                 assert_exact_columns(OUTPUT_COLUMNS, OUTPUT_COLUMNS),
             ]
-            if any(not c.passed for c in checks):
+            # S-04 只警告：§4.2.1 要求「不去重、不丢行」，源数据存在重复 SN 时允许重复 UniqueID
+            fatal = [c for c in checks if c.id != "S-04" and not c.passed]
+            if fatal:
                 out_path.unlink(missing_ok=True)
                 return StageResult(stage="stack", status=StageStatus.FAILED,
-                                   error="；".join(f"{c.id}:{c.detail}" for c in checks if not c.passed))
+                                   error="；".join(f"{c.id}:{c.detail}" for c in fatal))
+            s04 = next((c for c in checks if c.id == "S-04"), None)
+            if s04 is not None and not s04.passed:
+                log.warning(f"S-04 {s04.detail}（按「不去重、不丢行」规则继续输出）")
 
             manifest = self._make_manifest(ctx, "stack",
                 inputs=[Artifact(path=inputs[0].path, sha256=inputs[0].sha256,
@@ -424,6 +428,8 @@ class RunService:
                         "output_rows": total_out},
                 checks=checks,
                 params={"build": build, "config": config_value, "batch_date": batch_date})
+            if s04 is not None and not s04.passed:
+                manifest.warnings.append(f"S-04 {s04.detail}")
             save_manifest(manifest, out_dir)
             self.pipeline_repo.insert_artifact(ctx.run_id, "stack", role="data",
                                                path=str(out_path), rows=total_out, cols=11,
